@@ -1,19 +1,19 @@
-"""
-(c) 2025 Open-Source Leg
+# """
+# (c) 2025 Open-Source Leg
 
-A simple and scalable Finite State Machine module.
-It includes the State, Event, Transition, and StateMachine classes.
+# A simple and scalable Finite State Machine module.
+# It includes the State, Event, Transition, and StateMachine classes.
 
-Usage:
-1. Use the `State` class to represent a state in the FSM.
-2. Utilize the `Event` class to define events that trigger state transitions.
-3. Create transitions between states using the `Transition` class. Add criteria and actions as needed.
-4. Instantiate the `StateMachine` class, add states, events, and transitions, and start the FSM.
-5. Use the "main" function as an example to see how to use the FSM.
+# Usage:
+# 1. Use the `State` class to represent a state in the FSM.
+# 2. Utilize the `Event` class to define events that trigger state transitions.
+# 3. Create transitions between states using the `Transition` class. Add criteria and actions as needed.
+# 4. Instantiate the `StateMachine` class, add states, events, and transitions, and start the FSM.
+# 5. Use the "main" function as an example to see how to use the FSM.
 
-Author:
-    - Senthur Ayyappan <senthura@umich.edu>
-"""
+# Author:
+#     - Senthur Ayyappan <senthura@umich.edu>
+# """
 
 import time
 from collections.abc import Iterator
@@ -533,7 +533,7 @@ class StateMachine:
             >>> sm.update(t=t)
         """
         if not self._current_state:
-            raise ValueError("State machine isn't active.")
+            raise ValueError("State machine isn't active - update.")
 
         # Check if minimum time in state has elapsed
         if self._current_state.current_time_in_state < self._current_state.minimum_time_spent_in_state:
@@ -587,7 +587,7 @@ class StateMachine:
             >>> sm.stop(x=1)
         """
         if not self._current_state:
-            raise ValueError("State machine isn't active.")
+            raise ValueError("State machine isn't active - stop.")
 
         self._current_state.exit(*args, **kwargs)
 
@@ -695,13 +695,13 @@ if __name__ == "__main__":
 
     # Define criteria for transitions
     def walk_criteria(t: float) -> bool:
-        return t > 1.0 and t < 2.0
+        return t > 0.0 and t < 10.0
 
     def run_criteria(t: float) -> bool:
-        return t > 2.0 and t < 3.0
+        return t > 10.0 and t < 20.0
 
     def stop_criteria(t: float) -> bool:
-        return t > 3.0 and t < 4.0
+        return t > 20.0 and t < 30.0
 
     # Now use the event objects when adding transitions to the state machine
     sm.add_transition(idle, walking, "walk", criteria=walk_criteria)
