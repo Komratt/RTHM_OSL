@@ -622,7 +622,7 @@ class StateMachine:
         self.stop()
 
     def __del__(self) -> None:
-        self.stop()
+         self.stop()
 
     def __iter__(self) -> Iterator[State]:
         return iter(self._states)

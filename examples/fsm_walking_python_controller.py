@@ -12,15 +12,14 @@ from opensourceleg.utilities import SoftRealtimeLoop
 GEAR_RATIO = 9 * (83 / 18)
 FREQUENCY = 200
 LOADCELL_CALIBRATION_MATRIX = np.array([
-    (-38.72600, -1817.74700, 9.84900, 43.37400, -44.54000, 1824.67000),
+   (-38.72600, -1817.74700, 9.84900, 43.37400, -44.54000, 1824.67000),
     (-8.61600, 1041.14900, 18.86100, -2098.82200, 31.79400, 1058.6230),
     (-1047.16800, 8.63900, -1047.28200, -20.70000, -1073.08800, -8.92300),
     (20.57600, -0.04000, -0.24600, 0.55400, -21.40800, -0.47600),
     (-12.13400, -1.10800, 24.36100, 0.02300, -12.14100, 0.79200),
     (-0.65100, -28.28700, 0.02200, -25.23000, 0.47300, -27.3070),
 ])
-
-# ------------- TUNABLE FSM PARAMETERS ---------------- #
+ # ------------- TUNABLE FSM PARAMETERS ---------------- #
 BODY_WEIGHT = 10 * 9.8  # 30 * 9.8
 
 # STATE 1: EARLY STANCE
@@ -62,7 +61,7 @@ ANKLE_THETA_LSWING = 15
 LOAD_ESTANCE: float = 1.0 * BODY_WEIGHT * 0.4
 KNEE_THETA_LSWING_TO_ESTANCE = np.deg2rad(30)
 
-# ---------------------------------------------------- #
+# # ---------------------------------------------------- #
 
 
 def create_simple_walking_fsm(osl: OpenSourceLeg) -> StateMachine:
@@ -149,6 +148,7 @@ def create_simple_walking_fsm(osl: OpenSourceLeg) -> StateMachine:
             raise ValueError("Loadcell is not connected")
         return bool(osl.loadcell.fz > LOAD_ESTANCE or osl.knee.output_position < KNEE_THETA_LSWING_TO_ESTANCE)
 
+    print([s.name for s in [e_stance, l_stance, e_swing, l_swing]])
     fsm = StateMachine(
         states=[
             e_stance,
@@ -159,31 +159,31 @@ def create_simple_walking_fsm(osl: OpenSourceLeg) -> StateMachine:
         initial_state_name="e_stance",
     )
 
-    fsm.add_transition(
-        source=e_stance,
-        destination=l_stance,
-        event_name="foot_flat",
-        criteria=estance_to_lstance,
-    )
-    fsm.add_transition(
-        source=l_stance,
-        destination=e_swing,
-        event_name="heel_off",
-        criteria=lstance_to_eswing,
-    )
-    fsm.add_transition(
-        source=e_swing,
-        destination=l_swing,
-        event_name="toe_off",
-        criteria=eswing_to_lswing,
-    )
-    fsm.add_transition(
-        source=l_swing,
-        destination=e_stance,
-        event_name="heel_strike",
-        criteria=lswing_to_estance,
-    )
-    return fsm
+    # fsm.add_transition(
+    #     source=e_stance,
+    #     destination=l_stance,
+    #     event_name="foot_flat",
+    #     criteria=estance_to_lstance,
+    # )
+    # fsm.add_transition(
+    #     source=l_stance,
+    #     destination=e_swing,
+    #     event_name="heel_off",
+    #     criteria=lstance_to_eswing,
+    # )
+    # fsm.add_transition(
+    #     source=e_swing,
+    #     destination=l_swing,
+    #     event_name="toe_off",
+    #     criteria=eswing_to_lswing,
+    # )
+    # fsm.add_transition(
+    #     source=l_swing,
+    #     destination=e_stance,
+    #     event_name="heel_strike",
+    #     criteria=lswing_to_estance,
+    # )
+    return #fsm
 
 
 if __name__ == "__main__":
@@ -233,7 +233,7 @@ if __name__ == "__main__":
             zero_position=0,
             enable_diagnostics=False,
         ),
-    }
+     }
 
     clock = SoftRealtimeLoop(dt=1 / FREQUENCY)
     fsm_logger = Logger(
@@ -246,66 +246,66 @@ if __name__ == "__main__":
         actuators=actuators,
         sensors=sensors,
     )
-
+    
     osl_fsm = create_simple_walking_fsm(osl)
 
-    # Zeroing the joint encoders
-    def knee_homing_complete():
-        osl.joint_encoder_knee.update()
-        osl.joint_encoder_knee.zero_position = osl.joint_encoder_knee.counts
-        print("Knee homing complete!")
+#     # Zeroing the joint encoders
+#     def knee_homing_complete():
+#         osl.joint_encoder_knee.update()
+#         osl.joint_encoder_knee.zero_position = osl.joint_encoder_knee.counts
+#         print("Knee homing complete!")
 
-    def ankle_homing_complete():
-        osl.joint_encoder_ankle.update()
-        # The hard stop for ankle is at 30 deg from the zero position
-        osl.joint_encoder_ankle.zero_position = osl.joint_encoder_ankle.counts - osl.joint_encoder_ankle.deg_to_counts(
-            30
-        )
-        print("Ankle homing complete!")
+#     def ankle_homing_complete():
+#         osl.joint_encoder_ankle.update()
+#         # The hard stop for ankle is at 30 deg from the zero position
+#         osl.joint_encoder_ankle.zero_position = osl.joint_encoder_ankle.counts - osl.joint_encoder_ankle.deg_to_counts(
+#             30
+#         )
+#         print("Ankle homing complete!")
 
-    callbacks = {"knee": knee_homing_complete, "ankle": ankle_homing_complete}
+#     callbacks = {"knee": knee_homing_complete, "ankle": ankle_homing_complete}
 
-    with osl, osl_fsm:
-        osl.update()
-        osl.home(callbacks=callbacks)
-        input("Press Enter to start walking...")
+#     with osl, osl_fsm:
+#         osl.update()
+#         osl.home(callbacks=callbacks)
+#         input("Press Enter to start walking...")
 
-        # knee
-        osl.knee.set_control_mode(mode=CONTROL_MODES.IMPEDANCE)
-        osl.knee.set_impedance_cc_pidf_gains()
-        osl.knee.set_output_impedance()
+#         # knee
+#         osl.knee.set_control_mode(mode=CONTROL_MODES.IMPEDANCE)
+#         osl.knee.set_impedance_cc_pidf_gains()
+#         osl.knee.set_output_impedance()
 
-        # ankle
-        osl.ankle.set_control_mode(mode=CONTROL_MODES.IMPEDANCE)
-        osl.ankle.set_impedance_cc_pidf_gains()
-        osl.ankle.set_output_impedance()
+#         # ankle
+#         osl.ankle.set_control_mode(mode=CONTROL_MODES.IMPEDANCE)
+#         osl.ankle.set_impedance_cc_pidf_gains()
+#         osl.ankle.set_output_impedance()
 
-        osl.loadcell.reset()
-        osl.loadcell.calibrate()
+#         osl.loadcell.reset()
+#         osl.loadcell.calibrate()
 
-        for t in clock:
-            osl.update()
-            print("Ankle position", np.rad2deg(osl.sensors["joint_encoder_ankle"].position))
-            print("Knee position", np.rad2deg(osl.sensors["joint_encoder_knee"].position))
-            osl_fsm.update(osl=osl)
-            # osl.knee.set_output_impedance(
-            #     k=osl_fsm.current_state.knee_stiffness,
-            #     b=osl_fsm.current_state.knee_damping,
-            # )
-            # osl.ankle.set_output_impedance(
-            #     k=osl_fsm.current_state.ankle_stiffness,
-            #     b=osl_fsm.current_state.ankle_damping,
-            # )
+#         for t in clock:
+#             osl.update()
+#             print("Ankle position", np.rad2deg(osl.sensors["joint_encoder_ankle"].position))
+#             print("Knee position", np.rad2deg(osl.sensors["joint_encoder_knee"].position))
+#             osl_fsm.update(osl=osl)
+#             # osl.knee.set_output_impedance(
+#             #     k=osl_fsm.current_state.knee_stiffness,
+#             #     b=osl_fsm.current_state.knee_damping,
+#             # )
+#             # osl.ankle.set_output_impedance(
+#             #     k=osl_fsm.current_state.ankle_stiffness,
+#             #     b=osl_fsm.current_state.ankle_damping,
+#             # )
 
-            # osl.knee.set_output_position(np.deg2rad(osl_fsm.current_state.knee_theta))
-            # osl.ankle.set_output_position(np.deg2rad(osl_fsm.current_state.ankle_theta))
+#             # osl.knee.set_output_position(np.deg2rad(osl_fsm.current_state.knee_theta))
+#             # osl.ankle.set_output_position(np.deg2rad(osl_fsm.current_state.ankle_theta))
 
-            fsm_logger.info(
-                f"T: {t:.3f}s, "
-                f"Current state: {osl_fsm.current_state.name}; "
-                f"Loadcell Fz: {osl.loadcell.fz:.3f} N; "
-                f"Knee theta: {np.rad2deg(osl.knee.output_position):.3f} deg; "
-                f"Ankle theta: {np.rad2deg(osl.ankle.output_position):.3f} deg; "
-                f"Knee winding temperature: {osl.knee.winding_temperature:.3f} c; "
-                f"Ankle winding temperature: {osl.ankle.winding_temperature:.3f} c; "
-            )
+#             fsm_logger.info(
+#                 f"T: {t:.3f}s, "
+#                 f"Current state: {osl_fsm.current_state.name}; "
+#                 f"Loadcell Fz: {osl.loadcell.fz:.3f} N; "
+#                 f"Knee theta: {np.rad2deg(osl.knee.output_position):.3f} deg; "
+#                 f"Ankle theta: {np.rad2deg(osl.ankle.output_position):.3f} deg; "
+#                 f"Knee winding temperature: {osl.knee.winding_temperature:.3f} c; "
+#                 f"Ankle winding temperature: {osl.ankle.winding_temperature:.3f} c; "
+#             )
